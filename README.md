@@ -71,6 +71,149 @@ crm-system/
 - Axios
 - ECharts 5.4
 
+## 环境准备
+
+### 前置工具下载
+
+运行本项目需要安装以下工具：
+
+#### Windows 系统
+
+**方法一：使用 winget 命令（Windows 10/11 推荐方式）**
+
+在 PowerShell 或命令提示符中执行以下命令：
+
+```powershell
+# 安装 JDK 17 (或使用 Oracle JDK 17)
+winget install EclipseAdoptium.Temurin.17.JDK
+
+# 安装 Maven
+winget install Apache.Maven
+
+# 安装 Node.js 20 LTS
+winget install OpenJS.NodeJS.LTS
+
+# 安装 MySQL 8.0
+winget install Oracle.MySQL
+```
+
+**方法二：手动下载安装**
+
+如果 winget 不可用，请下载以下安装包：
+
+```powershell
+# 1. JDK 17 (Oracle JDK)
+# 下载链接: https://download.oracle.com/java/17/archive/jdk-17.0.12_windows-x64_bin.exe
+# 或使用命令启动下载:
+Start-BitsTransfer -Source "https://download.oracle.com/java/17/archive/jdk-17.0.12_windows-x64_bin.exe" -Destination "$HOME\Downloads\"
+
+# 2. Apache Maven 3.9.6
+# 下载链接: https://archive.apache.org/dist/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.zip
+Start-BitsTransfer -Source "https://archive.apache.org/dist/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.zip" -Destination "$HOME\Downloads\"
+
+# 3. Node.js 20 LTS
+# 下载链接: https://nodejs.org/dist/v20.11.0/node-v20.11.0-x64.msi
+Start-BitsTransfer -Source "https://nodejs.org/dist/v20.11.0/node-v20.11.0-x64.msi" -Destination "$HOME\Downloads\"
+
+# 4. MySQL 8.0 Installer
+# 下载链接: https://dev.mysql.com/get/Downloads/MySQL-Installer/mysql-installer-community-8.0.40.0.msi
+Start-BitsTransfer -Source "https://dev.mysql.com/get/Downloads/MySQL-Installer/mysql-installer-community-8.0.40.0.msi" -Destination "$HOME\Downloads\"
+```
+
+**方法三：使用 Chocolatey（需先安装 Chocolatey）**
+
+```powershell
+# 安装 Chocolatey (如果尚未安装)
+Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+
+# 使用 Chocolatey 安装工具
+choco install jdk17 -y
+choco install maven -y
+choco install nodejs-lts -y
+choco install mysql -y
+```
+
+#### Linux 系统 (Ubuntu/Debian)
+
+```bash
+# 更新包管理器
+sudo apt update
+
+# 安装 JDK 17
+sudo apt install -y openjdk-17-jdk
+
+# 安装 Maven
+sudo apt install -y maven
+
+# 安装 Node.js 20 LTS
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
+
+# 安装 MySQL
+sudo apt install -y mysql-server
+```
+
+#### macOS 系统
+
+```bash
+# 使用 Homebrew 安装
+# 如果尚未安装 Homebrew，先执行:
+# /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# 安装 JDK 17
+brew install openjdk@17
+
+# 安装 Maven
+brew install maven
+
+# 安装 Node.js 20 LTS
+brew install node@20
+
+# 安装 MySQL
+brew install mysql
+```
+
+### 验证安装
+
+安装完成后，请验证所有工具已正确安装：
+
+```bash
+# 检查 JDK 版本
+java -version
+
+# 检查 Maven 版本
+mvn -version
+
+# 检查 Node.js 版本
+node -v
+
+# 检查 npm 版本
+npm -v
+
+# 检查 MySQL 版本
+mysql --version
+```
+
+### 环境变量配置
+
+**Windows 系统：**
+
+1. 配置 `JAVA_HOME` 环境变量指向 JDK 安装目录
+   - 例如：`C:\Program Files\Eclipse Adoptium\jdk-17.0.12.101-hotspot`
+2. 配置 `MAVEN_HOME` 环境变量指向 Maven 安装目录
+   - 例如：`C:\Program Files\Apache\Maven`
+3. 将 `%JAVA_HOME%\bin` 和 `%MAVEN_HOME%\bin` 添加到 PATH
+
+**Linux/macOS 系统：**
+
+在 `~/.bashrc` 或 `~/.zshrc` 中添加：
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+export MAVEN_HOME=/usr/share/maven
+export PATH=$JAVA_HOME/bin:$MAVEN_HOME/bin:$PATH
+```
+
 ## 快速开始
 
 ### 1. 数据库初始化
