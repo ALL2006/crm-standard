@@ -196,23 +196,125 @@ mysql --version
 
 ### 环境变量配置
 
-**Windows 系统：**
+#### Windows 系统 - 自动配置脚本
 
-1. 配置 `JAVA_HOME` 环境变量指向 JDK 安装目录
-   - 例如：`C:\Program Files\Eclipse Adoptium\jdk-17.0.12.101-hotspot`
-2. 配置 `MAVEN_HOME` 环境变量指向 Maven 安装目录
-   - 例如：`C:\Program Files\Apache\Maven`
-3. 将 `%JAVA_HOME%\bin` 和 `%MAVEN_HOME%\bin` 添加到 PATH
+**方法一：使用 PowerShell 脚本（推荐）**
 
-**Linux/macOS 系统：**
+将以下内容保存为 `setup-env.ps1`，然后在 PowerShell 中以管理员身份运行：
 
-在 `~/.bashrc` 或 `~/.zshrc` 中添加：
+```powershell
+# ========================================
+# CRM 项目环境变量配置脚本
+# ========================================
+# 使用方法：在 PowerShell（管理员）中执行: .\setup-env.ps1
+# ========================================
+
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "CRM 项目环境变量配置" -ForegroundColor Cyan
+Write-Host "========================================" -ForegroundColor Cyan
+
+# 请根据实际安装路径修改以下变量
+$JDK_PATH = "C:\java\jdk-13"                    # JDK 安装目录
+$MAVEN_PATH = "D:\apache-maven-3.9.12"          # Maven 安装目录
+$NODE_PATH = "C:\Program Files\nodejs"          # Node.js 安装目录
+$MYSQL_PATH = "C:\Program Files\MySQL\MySQL Server 5.7"  # MySQL 安装目录
+
+# 设置用户环境变量
+Write-Host "`n[1/4] 配置 JAVA_HOME..." -ForegroundColor Yellow
+[Environment]::SetEnvironmentVariable("JAVA_HOME", $JDK_PATH, "User")
+Write-Host "JAVA_HOME = $JDK_PATH" -ForegroundColor Green
+
+Write-Host "`n[2/4] 配置 MAVEN_HOME..." -ForegroundColor Yellow
+[Environment]::SetEnvironmentVariable("MAVEN_HOME", $MAVEN_PATH, "User")
+Write-Host "MAVEN_HOME = $MAVEN_PATH" -ForegroundColor Green
+
+Write-Host "`n[3/4] 配置 NODE_PATH..." -ForegroundColor Yellow
+[Environment]::SetEnvironmentVariable("NODE_PATH", $NODE_PATH, "User")
+Write-Host "NODE_PATH = $NODE_PATH" -ForegroundColor Green
+
+# 获取当前 PATH
+$currentPath = [Environment]::GetEnvironmentVariable("Path", "User")
+
+# 添加新路径到 PATH（避免重复）
+$newPaths = @(
+    "$JDK_PATH\bin",
+    "$MAVEN_PATH\bin",
+    "$NODE_PATH",
+    "$MYSQL_PATH\bin"
+)
+
+foreach ($newPath in $newPaths) {
+    if ($currentPath -notlike "*$newPath*") {
+        $currentPath = "$newPath;$currentPath"
+        Write-Host "添加到 PATH: $newPath" -ForegroundColor Green
+    } else {
+        Write-Host "PATH 已存在: $newPath" -ForegroundColor Gray
+    }
+}
+
+[Environment]::SetEnvironmentVariable("Path", $currentPath, "User")
+
+Write-Host "`n[4/4] 配置完成！" -ForegroundColor Green
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "请关闭当前终端窗口，重新打开以使环境变量生效" -ForegroundColor Yellow
+Write-Host "然后运行以下命令验证安装：" -ForegroundColor Yellow
+Write-Host "  java -version" -ForegroundColor White
+Write-Host "  mvn -version" -ForegroundColor White
+Write-Host "  node -v" -ForegroundColor White
+Write-Host "========================================" -ForegroundColor Cyan
+```
+
+**使用方法：**
+
+1. 将上述脚本保存为 `setup-env.ps1`
+2. 右键点击该文件，选择"使用 PowerShell 运行"或"以管理员身份运行"
+3. 根据实际安装路径修改脚本中的路径变量
+4. 运行完成后重启终端
+
+**方法二：手动命令行配置（适用于已安装工具的情况）**
+
+在 PowerShell 中逐个执行以下命令（**请修改为实际路径**）：
+
+```powershell
+# 设置 JAVA_HOME（请修改为你的 JDK 路径）
+[Environment]::SetEnvironmentVariable("JAVA_HOME", "C:\java\jdk-13", "User")
+
+# 设置 MAVEN_HOME（请修改为你的 Maven 路径）
+[Environment]::SetEnvironmentVariable("MAVEN_HOME", "D:\apache-maven-3.9.12", "User")
+
+# 添加到 PATH
+$path = [Environment]::GetEnvironmentVariable("Path", "User")
+$path = "C:\java\jdk-13\bin;" + $path
+$path = "D:\apache-maven-3.9.12\bin;" + $path
+$path = "C:\Program Files\nodejs;" + $path
+$path = "C:\Program Files\MySQL\MySQL Server 5.7\bin;" + $path
+[Environment]::SetEnvironmentVariable("Path", $path, "User")
+
+# 刷新环境变量
+$env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+```
+
+#### Linux/macOS 系统
+
+在 `~/.bashrc` 或 `~/.zshrc` 中添加（**请修改为实际路径**）：
 
 ```bash
-export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
-export MAVEN_HOME=/usr/share/maven
-export PATH=$JAVA_HOME/bin:$MAVEN_HOME/bin:$PATH
+# Java 环境
+export JAVA_HOME=/usr/lib/jvm/java-13-openjdk
+export PATH=$JAVA_HOME/bin:$PATH
+
+# Maven 环境
+export MAVEN_HOME=~/apache-maven-3.9.12
+export PATH=$MAVEN_HOME/bin:$PATH
+
+# Node.js 环境（通常已自动配置）
+# export PATH=/usr/local/bin:$PATH
+
+# MySQL 环境
+export PATH=/usr/local/mysql/bin:$PATH
 ```
+
+然后执行：`source ~/.bashrc` 或 `source ~/.zshrc`
 
 ## 快速开始
 
